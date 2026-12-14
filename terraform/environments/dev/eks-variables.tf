@@ -19,8 +19,8 @@ variable "eks_oidc_thumbprint" {
   type        = string
 
   validation {
-  condition     = can(regex("^[A-Fa-f0-9]{40}$", var.eks_oidc_thumbprint))
-  error_message = "Provide a verified 40-character hexadecimal thumbprint."
+    condition     = can(regex("^[A-Fa-f0-9]{40}$", var.eks_oidc_thumbprint))
+    error_message = "Provide a verified 40-character hexadecimal thumbprint."
   }
 }
 
@@ -52,5 +52,5 @@ variable "kms_key_arn" {
 variable "eks_node_instance_types" {
   description = "EKS worker node instance types."
   type        = list(string)
-  default     = ["t3.medium"]
+  default     = ["m7i-flex.large"]
 }
