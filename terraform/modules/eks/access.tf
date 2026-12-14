@@ -1,9 +1,7 @@
 resource "aws_eks_access_entry" "cluster_admin" {
   cluster_name  = aws_eks_cluster.this.name
-  principal_arn = var.cluster_admin_role_arn
+  principal_arn = "arn:aws:iam::717952410973:role/EKSAdminRole"
   type          = "STANDARD"
-
-  tags = var.tags
 }
 
 resource "aws_eks_access_policy_association" "cluster_admin" {
