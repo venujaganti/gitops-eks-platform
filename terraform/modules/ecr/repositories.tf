@@ -29,6 +29,6 @@ resource "aws_ecr_repository" "this" {
   )
 
   lifecycle {
-    prevent_destroy = true
+    prevent_destroy = false
   }
 }

@@ -38,7 +38,7 @@ resource "aws_eks_cluster" "this" {
   })
 
   lifecycle {
-    prevent_destroy = true
+    prevent_destroy = false
 
     precondition {
       condition = (

@@ -36,7 +36,7 @@ resource "aws_kms_key" "platform" {
   })
 
   lifecycle {
-    prevent_destroy = true
+    prevent_destroy = false
   }
 }
 
