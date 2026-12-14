@@ -19,8 +19,8 @@ variable "eks_oidc_thumbprint" {
   type        = string
 
   validation {
-    condition     = can(regex("^[A-Fa-f0-9]{40}$", var.eks_oidc_thumbprint))
-    error_message = "Provide a verified 40-character hexadecimal thumbprint."
+  condition     = can(regex("^[A-Fa-f0-9]{40}$", var.eks_oidc_thumbprint))
+  error_message = "Provide a verified 40-character hexadecimal thumbprint."
   }
 }
 
