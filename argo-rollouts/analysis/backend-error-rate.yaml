@@ -1,0 +1,37 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: backend-error-rate
+  namespace: applications
+spec:
+  metrics:
+    - name: backend-error-rate
+      interval: 1m
+      count: 3
+      failureLimit: 2
+
+      successCondition: result[0] < 0.05
+      failureCondition: result[0] >= 0.10
+
+      provider:
+        prometheus:
+          address: http://prometheus-operated.monitoring.svc:9090
+
+          query: |
+            (
+              sum(
+                rate(http_requests_total{
+                  service="backend",
+                  status=~"5.."
+                }[5m])
+              )
+              /
+              clamp_min(
+                sum(
+                  rate(http_requests_total{
+                    service="backend"
+                  }[5m])
+                ),
+                0.001
+              )
+            )

@@ -1,0 +1,23 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: rollout-alerts
+  namespace: monitoring
+  labels:
+    release: platform-monitoring
+
+spec:
+  groups:
+    - name: argo-rollouts
+      rules:
+        - alert: ArgoRolloutDegraded
+          expr: |
+            kube_customresource_rollout_info{
+              namespace="applications"
+            } == 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Argo Rollout may be degraded
+            description: Review Argo Rollouts status and controller events.

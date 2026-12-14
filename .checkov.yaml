@@ -1,0 +1,12 @@
+
+quiet: true
+compact: true
+
+framework:
+  - terraform
+
+directory:
+  - terraform
+
+skip-path:
+  - terraform/modules

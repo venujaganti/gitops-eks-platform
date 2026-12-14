@@ -1,0 +1,14 @@
+flowchart TD
+  A[New Release] --> B[Argo Rollouts]
+  B --> C{Strategy}
+  C -->|Canary| D[Deploy Canary]
+  C -->|Blue-Green| E[Deploy Preview]
+  D --> F[Shift Traffic in Steps]
+  F --> G[Prometheus Analysis]
+  G --> H{Healthy?}
+  H -->|Yes| I[Promote]
+  H -->|No| J[Abort and Restore Stable]
+  E --> K[Preview Tests and Approval]
+  K --> L{Approved?}
+  L -->|Yes| M[Switch Active Service]
+  L -->|No| N[Keep Stable Active]

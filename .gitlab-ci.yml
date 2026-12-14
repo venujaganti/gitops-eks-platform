@@ -1,0 +1,20 @@
+
+stages:
+  - validate
+  - security
+  - build
+  - scan
+  - gitops-update
+  - plan
+
+include:
+  - local: "gitlab/templates/terraform-validate.yml"
+  - local: "gitlab/templates/terraform-security.yml"
+  - local: "gitlab/templates/terraform-plan.yml"
+  - local: ".gitlab/ci/ecr-build-push.yml"
+  - local: ".gitlab/ci/gitops-update.yml"
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'

@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: applications
+
+resources:
+  - ../../base
+  - ../../applications/frontend
+  - ../../applications/backend
+  - ../../applications/worker
+  - ../../applications/ingress
+
+images:
+  - name: ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/gitops-eks-platform-dev/frontend
+    newName: ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/gitops-eks-platform-dev/frontend
+    newTag: REPLACE_WITH_FRONTEND_COMMIT_SHA
+
+  - name: ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/gitops-eks-platform-dev/backend
+    newName: ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/gitops-eks-platform-dev/backend
+    newTag: REPLACE_WITH_BACKEND_COMMIT_SHA
+
+  - name: ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/gitops-eks-platform-dev/worker
+    newName: ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/gitops-eks-platform-dev/worker
+    newTag: REPLACE_WITH_WORKER_COMMIT_SHA

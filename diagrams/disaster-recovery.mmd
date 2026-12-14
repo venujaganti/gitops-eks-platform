@@ -1,0 +1,9 @@
+flowchart TD
+  A[Incident Detected] --> B[Assess Impact and RTO/RPO]
+  B --> C[Recover IAM and Network]
+  C --> D[Recover EKS and Add-ons]
+  D --> E[Restore GitOps and Workloads]
+  E --> F[Restore Database and Persistent Data]
+  F --> G[Validate DNS, TLS and Ingress]
+  G --> H[Acceptance Tests and Data Validation]
+  H --> I[Incident Review]

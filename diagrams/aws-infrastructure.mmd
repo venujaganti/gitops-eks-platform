@@ -1,0 +1,18 @@
+flowchart TB
+  subgraph AWS["AWS ap-south-1"]
+    subgraph VPC["VPC across configured AZs"]
+      IGW[Internet Gateway] --> PUB[Public Subnets]
+      PUB --> ALB[Application Load Balancer]
+      PRIV[Private Subnets]
+      ALB --> EKS[Amazon EKS]
+      EKS --> NODES[Managed and Karpenter Nodes]
+      EKS --> DATA[(Persistent Storage / Database)]
+      PRIV --> NAT[NAT Gateway]
+      S3EP[S3 Gateway Endpoint]
+    end
+    ECR[Amazon ECR]
+    IAM[IAM and OIDC]
+    AUDIT[CloudTrail]
+    LOGS[CloudWatch]
+    BACKUP[AWS Backup]
+  end

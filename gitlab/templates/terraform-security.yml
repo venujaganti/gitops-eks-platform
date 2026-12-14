@@ -1,0 +1,16 @@
+
+terraform_security:
+  stage: security
+
+  image:
+    name: bridgecrew/checkov:latest
+    entrypoint: [""]
+
+  script:
+    - checkov -d terraform --framework terraform
+
+  allow_failure: false
+
+  rules:
+    - changes:
+        - terraform/**/*

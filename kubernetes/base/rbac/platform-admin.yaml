@@ -1,0 +1,37 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: applications-admin
+  namespace: applications
+rules:
+  - apiGroups: ["", "apps", "batch"]
+    resources:
+      - pods
+      - services
+      - configmaps
+      - deployments
+      - replicasets
+      - jobs
+      - cronjobs
+    verbs:
+      - get
+      - list
+      - watch
+      - create
+      - update
+      - patch
+      - delete
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: applications-admin-binding
+  namespace: applications
+subjects:
+  - kind: Group
+    name: platform-operators
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: applications-admin
+  apiGroup: rbac.authorization.k8s.io

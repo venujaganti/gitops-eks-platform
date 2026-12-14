@@ -1,0 +1,17 @@
+
+terraform_validate:
+  stage: validate
+
+  image:
+    name: hashicorp/terraform:1.10.5
+    entrypoint: [""]
+
+  script:
+    - terraform -chdir=terraform/environments/dev fmt -check -recursive
+    - terraform -chdir=terraform/environments/dev init -backend=false
+    - terraform -chdir=terraform/environments/dev validate
+
+  rules:
+    - changes:
+        - terraform/**/*
+        - .gitlab-ci.yml

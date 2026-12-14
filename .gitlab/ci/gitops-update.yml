@@ -1,0 +1,50 @@
+update-dev-gitops:
+  stage: gitops-update
+
+  image: alpine:3.21
+
+  before_script:
+    - apk add --no-cache git bash curl
+    - |
+      ARCH="$(uname -m)"
+      case "$ARCH" in
+        x86_64) YQ_ARCH="amd64" ;;
+        aarch64) YQ_ARCH="arm64" ;;
+        *) echo "Unsupported architecture: $ARCH"; exit 1 ;;
+      esac
+
+      curl -fsSL \
+        "https://github.com/mikefarah/yq/releases/download/v4.45.1/yq_linux_${YQ_ARCH}" \
+        -o /usr/local/bin/yq
+      chmod +x /usr/local/bin/yq
+
+  script:
+    - |
+      set -eu
+
+      git clone \
+        --branch dev \
+        "https://${GITOPS_USERNAME}:${GITOPS_PUSH_TOKEN}@gitlab.com/${GITOPS_PROJECT_PATH}.git" \
+        gitops-checkout
+
+      cd gitops-checkout
+
+      for SERVICE in frontend backend worker; do
+        bash ../scripts/update-image-tag.sh "${SERVICE}" "${CI_COMMIT_SHA}"
+      done
+
+      git config user.name "GitLab GitOps Automation"
+      git config user.email "gitops-automation@example.invalid"
+
+      git add kubernetes/overlays/dev/kustomization.yaml
+
+      if git diff --cached --quiet; then
+        echo "No GitOps changes required."
+        exit 0
+      fi
+
+      git commit -m "chore(gitops): update ${SERVICE_NAME} image [skip ci]"
+      git push origin dev
+
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop"'

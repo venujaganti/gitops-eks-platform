@@ -1,0 +1,66 @@
+kind: DaemonSet
+
+serviceAccount:
+  create: true
+  name: fluent-bit
+  annotations:
+    eks.amazonaws.com/role-arn: REPLACE_WITH_FLUENT_BIT_IRSA_ROLE_ARN
+
+rbac:
+  create: true
+
+resources:
+  limits:
+    cpu: 200m
+    memory: 256Mi
+  requests:
+    cpu: 50m
+    memory: 100Mi
+
+tolerations:
+  - operator: Exists
+
+config:
+  service: |
+    [SERVICE]
+        Flush                     5
+        Log_Level                 info
+        Daemon                    off
+        Parsers_File              parsers.conf
+        HTTP_Server               On
+        HTTP_Listen               0.0.0.0
+        HTTP_PORT                 2020
+
+  inputs: |
+    [INPUT]
+        Name                tail
+        Path                /var/log/containers/*.log
+        multiline.parser    docker, cri
+        Tag                 kube.*
+        Mem_Buf_Limit       10MB
+        Skip_Long_Lines     On
+
+  filters: |
+    [FILTER]
+        Name                kubernetes
+        Match               kube.*
+        Merge_Log           On
+        Keep_Log            Off
+        K8S-Logging.Parser  On
+        K8S-Logging.Exclude On
+
+  outputs: |
+    [OUTPUT]
+        Name                cloudwatch_logs
+        Match               kube.*
+        region              ap-south-1
+        log_group_name      /aws/eks/gitops-eks-platform/dev/containers
+        log_stream_prefix   fluent-bit-
+        auto_create_group   false
+
+  customParsers: |
+    [PARSER]
+        Name        docker
+        Format      json
+        Time_Key    time
+        Time_Format %Y-%m-%dT%H:%M:%S.%L

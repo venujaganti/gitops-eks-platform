@@ -1,0 +1,20 @@
+
+terraform_plan:
+  stage: plan
+
+  image:
+    name: hashicorp/terraform:1.10.5
+    entrypoint: [""]
+
+  script:
+    - terraform -chdir=terraform/environments/dev init
+    - terraform -chdir=terraform/environments/dev plan -input=false -out=tfplan
+    - terraform -chdir=terraform/environments/dev show -no-color tfplan
+
+  artifacts:
+    paths:
+      - terraform/environments/dev/tfplan
+    expire_in: 1 day
+
+  rules:
+    - when: manual

@@ -1,0 +1,29 @@
+clusterName: gitops-eks-dev
+
+region: ap-south-1
+
+vpcId: REPLACE_WITH_PHASE3_VPC_ID
+
+replicaCount: 1
+
+serviceAccount:
+  create: false
+  name: aws-load-balancer-controller
+
+podDisruptionBudget:
+  maxUnavailable: 1
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 300m
+    memory: 256Mi
+
+enableServiceMutatorWebhook: false
+
+defaultTags:
+  Project: gitops-eks-platform
+  Environment: dev
+  ManagedBy: Terraform

@@ -1,0 +1,12 @@
+flowchart TD
+  A[Commit] --> B[GitLab CI]
+  B --> C[Validate, Test and Scan]
+  C --> D[Build and Push Image]
+  D --> E[ECR Image Digest]
+  E --> F[Update GitOps Repository]
+  F --> G[Protected Branch Review]
+  G --> H[ArgoCD Reconciliation]
+  H --> I[Argo Rollouts]
+  I --> J{Health Analysis}
+  J -->|Pass| K[Promote]
+  J -->|Fail| L[Abort / Roll Back]

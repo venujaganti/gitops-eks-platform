@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gitops-platform-staging
+  namespace: argocd
+spec:
+  project: applications
+
+  source:
+    repoURL: https://gitlab.com/YOUR_NAMESPACE/gitops-eks-platform-gitops.git
+    targetRevision: staging
+    path: kubernetes/overlays/staging
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: applications
+
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true

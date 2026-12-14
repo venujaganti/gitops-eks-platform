@@ -1,0 +1,20 @@
+flowchart TB
+  DEV[Developer] --> APP[GitLab Application Repository]
+  APP --> CI[GitLab CI]
+  CI --> TEST[Test and Security Checks]
+  TEST --> BUILD[Build and Scan Images]
+  BUILD --> ECR[Amazon ECR]
+  CI --> GITOPS[GitOps Repository]
+  ECR --> GITOPS
+  GITOPS --> ARGO[ArgoCD]
+  ARGO --> EKS[Amazon EKS]
+  USERS[Application Users] --> ALB[AWS ALB]
+  ALB --> ROLLOUT[Argo Rollouts]
+  ROLLOUT --> FE[Frontend]
+  ROLLOUT --> BE[Backend API]
+  BE --> DB[(Database / Persistent Data)]
+  WK[Worker] --> DB
+  KP[Karpenter] --> EKS
+  MON[Prometheus and Grafana] --> EKS
+  EKS --> CW[CloudWatch Logs]
+  DB --> BACKUP[AWS Backup / Native Backups]
