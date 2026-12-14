@@ -9,7 +9,7 @@ spec:
   description: GitOps platform components
 
   sourceRepos:
-    - https://gitlab.com/YOUR_NAMESPACE/gitops-eks-platform-gitops.git
+    - https://github.com/venujaganti/gitops-eks-platform.git
     - public.ecr.aws/karpenter
 
   destinations:

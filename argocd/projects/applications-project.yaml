@@ -9,8 +9,7 @@ spec:
   description: Application workloads managed through GitOps
 
   sourceRepos:
-    - https://gitlab.com/YOUR_NAMESPACE/gitops-eks-platform-gitops.git
-
+    - https://github.com/venujaganti/gitops-eks-platform.git
   destinations:
     - namespace: applications
       server: https://kubernetes.default.svc

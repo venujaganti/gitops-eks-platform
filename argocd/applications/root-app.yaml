@@ -7,7 +7,7 @@ spec:
   project: platform
 
   source:
-    repoURL: https://gitlab.com/YOUR_NAMESPACE/gitops-eks-platform-gitops.git
+    repoURL: https://github.com/venujaganti/gitops-eks-platform.git
     targetRevision: dev
     path: gitops/apps/dev
 

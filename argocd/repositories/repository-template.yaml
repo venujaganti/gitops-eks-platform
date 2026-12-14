@@ -8,6 +8,6 @@ metadata:
 type: Opaque
 stringData:
   type: git
-  url: https://gitlab.com/YOUR_NAMESPACE/gitops-eks-platform-gitops.git
+  url: https://github.com/venujaganti/gitops-eks-platform.git
   username: YOUR_GITLAB_DEPLOY_TOKEN_USERNAME
   password: YOUR_GITLAB_READ_ONLY_DEPLOY_TOKEN
