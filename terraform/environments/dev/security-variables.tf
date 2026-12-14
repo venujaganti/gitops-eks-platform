@@ -1,19 +1,19 @@
 
 variable "gitlab_oidc_provider_arn" {
-  description = "GitLab OIDC provider ARN created by bootstrap."
+  description = "Existing AWS IAM GitLab OIDC provider ARN."
   type        = string
 
   validation {
     condition = can(regex(
-      "^arn:[^:]+:iam::[0-9]{12}:oidc-provider/",
+      "^arn:aws(-[a-z]+)*:iam::[0-9]{12}:oidc-provider/gitlab\\.com$",
       var.gitlab_oidc_provider_arn
     ))
-    error_message = "Provide a valid GitLab OIDC provider ARN."
+    error_message = "Provide a valid GitLab.com OIDC provider ARN."
   }
 }
 
 variable "gitlab_project_path" {
-  description = "Exact GitLab namespace/project path."
+  description = "GitLab namespace and project path."
   type        = string
 
   validation {

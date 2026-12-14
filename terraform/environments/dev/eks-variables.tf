@@ -9,16 +9,6 @@ variable "eks_cluster_version" {
   type        = string
 }
 
-
-
-
-
-
-
-
-
-
-
 variable "eks_admin_role_arn" {
   description = "IAM role ARN that should receive cluster administrator access."
   type        = string
