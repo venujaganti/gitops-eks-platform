@@ -13,8 +13,12 @@ resource "aws_eks_access_policy_association" "cluster_admin" {
   access_scope {
     type = "cluster"
   }
+<<<<<<< HEAD
 
   depends_on = [
     aws_eks_access_entry.cluster_admin
   ]
 }
+=======
+}
+>>>>>>> 00b43f61988ba660f2ddc8cd71bcaf0fa79d0b80

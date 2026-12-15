@@ -23,7 +23,7 @@ resource "aws_instance" "management" {
 
   associate_public_ip_address = true
 
-  monitoring = false
+  monitoring = true
 
   metadata_options {
     http_endpoint               = "enabled"
