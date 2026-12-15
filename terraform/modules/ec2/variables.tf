@@ -22,7 +22,7 @@ variable "public_subnet_id" {
 variable "enable_ec2" {
   description = "Enable the management EC2 instance."
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "instance_type" {
