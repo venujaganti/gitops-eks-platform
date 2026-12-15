@@ -34,3 +34,4 @@ Thumbs.db
 
 # Logs
 *.log
+\n# Allow SSH public keys; never commit private keys\n!**/keys/*.pub\n

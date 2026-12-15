@@ -1,4 +1,3 @@
-
 module "ec2" {
   source = "../../modules/ec2"
 
@@ -19,7 +18,8 @@ module "ec2" {
 
   root_volume_size = var.ec2_root_volume_size
 
-  pem_file_name = var.pem_file_name
+  public_key_path = "${path.module}/keys/gitops-eks-dev.pub"
+  pem_file_path   = "${path.module}/${var.pem_file_name}"
 
   tags = local.common_tags
 }

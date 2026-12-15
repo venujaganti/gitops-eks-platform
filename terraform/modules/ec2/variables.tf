@@ -70,3 +70,13 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "public_key_path" {
+  description = "Path to the OpenSSH public key corresponding to the separately generated PEM private key."
+  type        = string
+}
+
+variable "pem_file_path" {
+  description = "Path to the separately generated PEM private key."
+  type        = string
+}

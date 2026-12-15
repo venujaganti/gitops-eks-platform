@@ -26,7 +26,7 @@ output "key_pair_name" {
 output "pem_file_path" {
   description = "Local generated PEM file path."
 
-  value = try(local_sensitive_file.pem[0].filename, null)
+  value = var.enable_ec2 ? var.pem_file_path : null
 }
 
 output "security_group_id" {
