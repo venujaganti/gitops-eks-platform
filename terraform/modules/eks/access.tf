@@ -1,16 +1,20 @@
 resource "aws_eks_access_entry" "cluster_admin" {
   cluster_name  = aws_eks_cluster.this.name
-  principal_arn = "arn:aws:iam::717952410973:role/EKSAdminRole"
+  principal_arn = var.cluster_admin_role_arn
   type          = "STANDARD"
 }
 
 resource "aws_eks_access_policy_association" "cluster_admin" {
   cluster_name  = aws_eks_cluster.this.name
-  principal_arn = aws_eks_access_entry.cluster_admin.principal_arn
+  principal_arn = var.cluster_admin_role_arn
 
-  policy_arn = var.cluster_admin_policy_arn
+  policy_arn = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"
 
   access_scope {
     type = "cluster"
   }
+
+  depends_on = [
+    aws_eks_access_entry.cluster_admin
+  ]
 }

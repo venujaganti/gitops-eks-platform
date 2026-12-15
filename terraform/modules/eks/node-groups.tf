@@ -33,9 +33,10 @@ resource "aws_eks_node_group" "this" {
     ManagedBy   = "Terraform"
   })
 
-  depends_on = [
-    aws_eks_cluster.this
-  ]
+ depends_on = [
+  aws_eks_cluster.this,
+  aws_eks_addon.vpc_cni
+]
 
   lifecycle {
     prevent_destroy = false

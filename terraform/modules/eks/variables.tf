@@ -145,7 +145,7 @@ variable "node_group_name" {
 }
 
 variable "cluster_admin_role_arn" {
-  description = "IAM role ARN to grant cluster administrator access."
+  description = "IAM role ARN for EKS administrator access"
   type        = string
 }
 

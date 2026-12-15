@@ -1,7 +1,4 @@
-
-# Phase 2 foundation only.
-# AWS infrastructure modules will be connected in later phases.
-
+# Environment-level validation checks.
 check "environment_configuration" {
   assert {
     condition = (
