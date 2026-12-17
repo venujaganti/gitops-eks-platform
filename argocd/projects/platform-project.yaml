@@ -10,6 +10,8 @@ spec:
 
   sourceRepos:
     - https://github.com/venujaganti/gitops-eks-platform.git
+    - https://fluent.github.io/helm-charts
+    - https://prometheus-community.github.io/helm-charts
     - public.ecr.aws/karpenter
 
   destinations:

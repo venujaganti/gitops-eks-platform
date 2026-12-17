@@ -4,7 +4,7 @@ serviceAccount:
   create: true
   name: fluent-bit
   annotations:
-    eks.amazonaws.com/role-arn: REPLACE_WITH_FLUENT_BIT_IRSA_ROLE_ARN
+    eks.amazonaws.com/role-arn: arn:aws:iam::717952410973:role/gitops-eks-platform-dev-fluent-bit
 
 rbac:
   create: true

@@ -8,7 +8,7 @@ spec:
 
   source:
     repoURL: https://github.com/venujaganti/gitops-eks-platform.git
-    targetRevision: dev
+    targetRevision: master
     path: kubernetes/overlays/dev
 
   destination:

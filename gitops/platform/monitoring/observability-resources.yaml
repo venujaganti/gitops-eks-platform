@@ -7,9 +7,9 @@ spec:
   project: platform
 
   source:
-    repoURL: https://gitlab.com/YOUR_NAMESPACE/gitops-eks-platform-gitops.git
-    targetRevision: dev
-    path: monitoring/prometheus
+    repoURL: https://github.com/venujaganti/gitops-eks-platform.git
+    targetRevision: master
+    path: monitoring
 
   destination:
     server: https://kubernetes.default.svc

@@ -132,3 +132,25 @@ output "cloudtrail_arn" {
 output "cloudtrail_bucket_name" {
   value = module.audit.cloudtrail_bucket_name
 }
+
+# Observability outputs
+
+output "cloudwatch_log_group_name" {
+  description = "Container log group name."
+  value       = module.observability.cloudwatch_log_group_name
+}
+
+output "cloudwatch_log_group_arn" {
+  description = "Container log group ARN."
+  value       = module.observability.cloudwatch_log_group_arn
+}
+
+output "fluent_bit_role_arn" {
+  description = "Fluent Bit IRSA role ARN."
+  value       = module.observability.fluent_bit_role_arn
+}
+
+output "fluent_bit_policy_arn" {
+  description = "Fluent Bit CloudWatch policy ARN."
+  value       = module.observability.fluent_bit_policy_arn
+}

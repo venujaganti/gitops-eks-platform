@@ -9,65 +9,18 @@ metadata:
 spec:
   project: platform
 
-  source:
-    repoURL: https://fluent.github.io/helm-charts
-    chart: fluent-bit
-    targetRevision: REPLACE_WITH_PINNED_CHART_VERSION
+  sources:
+    - repoURL: https://fluent.github.io/helm-charts
+      chart: fluent-bit
+      targetRevision: 0.59.0
+      helm:
+        releaseName: fluent-bit
+        valueFiles:
+          - $values/monitoring/fluent-bit/values.yaml
 
-    helm:
-      releaseName: fluent-bit
-      valuesObject:
-        serviceAccount:
-          create: true
-          name: fluent-bit
-          annotations:
-            eks.amazonaws.com/role-arn: REPLACE_WITH_FLUENT_BIT_IRSA_ROLE_ARN
-
-        rbac:
-          create: true
-
-        resources:
-          limits:
-            cpu: 200m
-            memory: 256Mi
-          requests:
-            cpu: 50m
-            memory: 100Mi
-
-        config:
-          service: |
-            [SERVICE]
-                Flush 5
-                Log_Level info
-                Daemon off
-                HTTP_Server On
-                HTTP_Listen 0.0.0.0
-                HTTP_PORT 2020
-
-          inputs: |
-            [INPUT]
-                Name tail
-                Path /var/log/containers/*.log
-                multiline.parser docker, cri
-                Tag kube.*
-                Mem_Buf_Limit 10MB
-                Skip_Long_Lines On
-
-          filters: |
-            [FILTER]
-                Name kubernetes
-                Match kube.*
-                Merge_Log On
-                Keep_Log Off
-
-          outputs: |
-            [OUTPUT]
-                Name cloudwatch_logs
-                Match kube.*
-                region ap-south-1
-                log_group_name /aws/eks/gitops-eks-platform/dev/containers
-                log_stream_prefix fluent-bit-
-                auto_create_group false
+    - repoURL: https://github.com/venujaganti/gitops-eks-platform.git
+      targetRevision: master
+      ref: values
 
   destination:
     server: https://kubernetes.default.svc
