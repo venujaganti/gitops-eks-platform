@@ -4,7 +4,3 @@ kind: Kustomization
 resources:
   - frontend-pdb.yaml
   - backend-pdb.yaml
-
-patches:
-  - path: frontend-topology.yaml
-  - path: backend-topology.yaml

@@ -7,6 +7,8 @@ resources:
   - ../../applications/backend
   - ../../applications/worker
   - ../../applications/ingress
+  - ../../autoscaling
+  - ../../availability
 
 images:
   - name: 717952410973.dkr.ecr.ap-south-1.amazonaws.com/gitops-eks-platform-dev/frontend
