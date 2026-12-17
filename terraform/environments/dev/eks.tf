@@ -52,7 +52,7 @@ module "eks" {
   }
 
   # EKS administrator access
-  cluster_admin_role_arn = var.eks_admin_role_arn
+  cluster_admin_role_arn = module.iam.eks_admin_role_arn
 
   # EKS OIDC configuration
   eks_oidc_thumbprint = var.eks_oidc_thumbprint

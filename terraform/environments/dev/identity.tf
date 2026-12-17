@@ -11,6 +11,8 @@ module "iam" {
 
   gitlab_project_path = var.gitlab_project_path
 
+  eks_admin_user_arn = "arn:aws:iam::717952410973:user/eks-cli-admin"
+
   gitlab_plan_branch = var.gitlab_plan_branch
 
   gitlab_protected_branch = var.gitlab_protected_branch

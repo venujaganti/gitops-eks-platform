@@ -18,3 +18,8 @@ output "gitlab_deploy_role_arn" {
   description = "GitLab Terraform deployment role ARN."
   value       = try(aws_iam_role.gitlab_deploy[0].arn, null)
 }
+
+output "eks_admin_role_arn" {
+  description = "EKS administrator IAM role ARN."
+  value       = aws_iam_role.eks_admin.arn
+}

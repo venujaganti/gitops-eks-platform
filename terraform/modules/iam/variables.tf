@@ -59,3 +59,8 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "eks_admin_user_arn" {
+  description = "IAM user allowed to assume the EKS administrator role."
+  type        = string
+}
