@@ -161,12 +161,9 @@ variable "tags" {
   default     = {}
 }
 
-variable "eks_oidc_thumbprint" {
-  description = "Verified SHA-1 thumbprint for the EKS OIDC issuer certificate."
+variable "management_role_arn" {
+  description = "Optional management EC2 instance role authorized to administer the cluster."
   type        = string
-
-  validation {
-    condition     = can(regex("^[A-Fa-f0-9]{40}$", var.eks_oidc_thumbprint))
-    error_message = "Provide a verified 40-character hexadecimal SHA-1 thumbprint."
-  }
+  default     = null
+  nullable    = true
 }

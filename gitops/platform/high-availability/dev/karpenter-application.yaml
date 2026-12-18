@@ -7,8 +7,8 @@ spec:
   project: platform
 
   source:
-    repoURL: https://gitlab.com/YOUR_NAMESPACE/gitops-eks-platform-gitops.git
-    targetRevision: dev
+    repoURL: https://github.com/venujaganti/gitops-eks-platform.git
+    targetRevision: master
     path: kubernetes/karpenter
 
   destination:
@@ -16,5 +16,8 @@ spec:
     namespace: default
 
   syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
     syncOptions:
       - ServerSideApply=true

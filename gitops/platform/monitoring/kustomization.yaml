@@ -4,4 +4,5 @@ kind: Kustomization
 resources:
   - prometheus-application.yaml
   - fluent-bit-application.yaml
+  - metrics-server-application.yaml
   - observability-resources.yaml

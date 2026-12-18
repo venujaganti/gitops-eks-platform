@@ -13,15 +13,10 @@ spec:
         - alert: BackendHighErrorRate
           expr: |
             (
-              sum(rate(http_requests_total{
-                service="backend",
-                status=~"5.."
-              }[5m]))
+              sum(rate(http_requests_total{status=~"5.."}[5m]))
               /
               clamp_min(
-                sum(rate(http_requests_total{
-                  service="backend"
-                }[5m])),
+                sum(rate(http_requests_total[5m])),
                 0.001
               )
             ) > 0.05
@@ -37,9 +32,7 @@ spec:
             histogram_quantile(
               0.95,
               sum by (le) (
-                rate(http_request_duration_seconds_bucket{
-                  service="backend"
-                }[5m])
+                rate(http_request_duration_seconds_bucket[5m])
               )
             ) > 1
           for: 5m
@@ -48,13 +41,3 @@ spec:
           annotations:
             summary: Backend p95 latency is high
             description: Backend p95 latency has exceeded one second.
-
-        - alert: FrontendUnavailable
-          expr: |
-            up{job=~".*frontend.*"} == 0
-          for: 3m
-          labels:
-            severity: warning
-          annotations:
-            summary: Frontend metrics target unavailable
-            description: Prometheus cannot scrape a frontend metrics target.

@@ -12,6 +12,7 @@ spec:
     - https://github.com/venujaganti/gitops-eks-platform.git
     - https://fluent.github.io/helm-charts
     - https://prometheus-community.github.io/helm-charts
+    - https://kubernetes-sigs.github.io/metrics-server/
     - public.ecr.aws/karpenter
 
   destinations:
@@ -37,6 +38,8 @@ spec:
       kind: ClusterRoleBinding
     - group: apiextensions.k8s.io
       kind: CustomResourceDefinition
+    - group: apiregistration.k8s.io
+      kind: APIService
     - group: karpenter.sh
       kind: NodePool
     - group: karpenter.k8s.aws

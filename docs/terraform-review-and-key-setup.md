@@ -1,38 +1,36 @@
-# Terraform review and SSH key setup
+# Terraform dev review and SSH key setup
 
-## Changes made in this review
+## Dev environment corrections
 
-- EKS administrator access now uses `var.cluster_admin_role_arn`; the previous hard-coded IAM role ARN was ignored even though the environment already passed an admin role variable.
-- EC2 key-pair creation now imports the public key from `terraform/environments/dev/keys/gitops-eks-dev.pub`.
-- The private PEM is generated locally and is not stored in Terraform state. This avoids the `tls_private_key` state exposure in the previous implementation.
-- The EC2 module output reports the expected local PEM path.
+- Set the EKS Kubernetes version default to `1.34`.
+- Use `t3.small` as the initial managed-node and management-instance type instead of the previous `m7i-flex.large` default, which caused instance eligibility/capacity issues in the user's account. Confirm regional availability and account pricing before deployment.
+- Make the GitLab OIDC provider ARN and project path defaults match the configured GitLab project.
+- Make the EKS administrator principal optional. If omitted, Terraform trusts the current AWS account root; an IAM user or role ARN can be supplied instead.
+- Only create the EC2 management-role access entry when management EC2 is enabled.
+- Generate an RSA SSH key with the Terraform TLS provider, register its public key in EC2, and write the private key locally with file permission `0600`.
+- Enable the management EC2 instance by default so the EC2 ID, public/private IP, key-pair name, and PEM path outputs are populated after a successful apply.
 
-## Use the generated key
+## PEM key security
 
-The review package includes the matching `terraform/environments/dev/keys/gitops-eks-dev.pub`.
-The private key is delivered separately as `gitops-eks-dev.pem`. Keep it outside Git and do not email or commit it.
+The PEM is written to `terraform/environments/dev/keys/gitops-eks-dev.pem`. The `keys` directory is included in the project and the `.gitignore` excludes private keys.
 
-To create a replacement key pair, run `scripts/generate-ssh-key.sh` from a Bash environment with OpenSSL and OpenSSH installed. The script refuses to overwrite existing keys.
+**Important:** `tls_private_key` stores private key material in Terraform state even though the output and local file are sensitive. Keep the S3 state bucket encrypted, access-restricted, and versioned. Never commit the PEM or state file. If you require a design where private key material never enters Terraform state, generate the key outside Terraform and pass only its public key to Terraform.
 
-The EC2 management instance and AWS key pair are disabled by default. To create them, set the following in your local `terraform.tfvars`:
+## Before running Terraform
 
-```hcl
-enable_ec2 = true
-```
+1. Copy `terraform.tfvars.example` to `terraform.tfvars`.
+2. Replace `YOUR_PUBLIC_IP/32` in both `admin_cidr` and `eks_public_access_cidrs` with your current public IPv4 CIDR. Do not use `0.0.0.0/0`.
+3. Confirm `gitlab_oidc_provider_arn` and `gitlab_project_path` match your AWS account and GitLab project.
+4. Confirm the S3 backend bucket exists and the state key is the one already used by this environment.
+5. From `terraform/environments/dev`, run `terraform fmt -recursive`, `terraform init`, `terraform validate`, and `terraform plan`.
+6. Review the plan carefully before deciding whether to apply. This package has not been applied to AWS.
 
-Then run Terraform from `terraform/environments/dev`. The key pair is imported from the public key file; the private key remains local.
+The default SSH CIDR is intentionally loopback-only. If you do not update `admin_cidr`, direct SSH from your workstation will be blocked; use the EC2 Systems Manager session capability instead. The EC2 instance role includes `AmazonSSMManagedInstanceCore`.
 
-## Validation performed
+## Cost and availability
 
-- Parsed all 96 YAML/YML files: no syntax errors.
-- Parsed all 3 JSON files: no syntax errors.
-- Ran `bash -n` against all 8 shell scripts: no syntax errors.
-- Inspected Terraform EKS, managed node group, IAM, networking, EC2 key-pair and environment wiring.
-- Terraform CLI, OpenTofu, kubectl, Helm and Kustomize were not available in the review environment. Therefore `terraform fmt`, `terraform init`, `terraform validate`, `terraform plan`, Kubernetes schema validation and a live AWS deployment were not run.
+EKS control planes, NAT Gateways, EC2 instances, EBS volumes, CloudWatch, backups, and data transfer can incur charges. `t3.small` is a smaller starting size, not a guarantee of Free Tier eligibility or zero cost. Check current pricing and instance availability in `ap-south-1` before applying.
 
-## Important before applying
+## Validation status
 
-- The actual `terraform.tfvars` and Terraform state files were excluded from the cleaned package. Copy `terraform.tfvars.example` to `terraform.tfvars` and supply your own values.
-- Configure a remote encrypted Terraform backend with locking before using this for shared or production infrastructure.
-- Never upload `.terraform/`, `*.tfstate*`, real `*.tfvars`, `*.pem` or credentials to source control.
-- Review the EKS OIDC thumbprint and public API CIDRs for your AWS account before applying.
+The source files were statically reviewed and corrected. Terraform CLI validation and a live AWS plan/apply have not been run in this environment. No AWS resources were created or modified by this review.

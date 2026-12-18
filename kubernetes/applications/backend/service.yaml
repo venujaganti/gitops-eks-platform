@@ -3,12 +3,15 @@ kind: Service
 metadata:
   name: backend
   namespace: applications
+  labels:
+    app: backend
+    monitoring: enabled
 spec:
   type: ClusterIP
   selector:
     app: backend
   ports:
-    - name: http
+    - name: metrics
       port: 8000
       targetPort: 8000
       protocol: TCP

@@ -1,5 +1,6 @@
-﻿import os
+import os
 from fastapi import FastAPI
+from prometheus_fastapi_instrumentator import Instrumentator
 
 app = FastAPI(title="GitOps EKS Backend")
 
@@ -21,3 +22,6 @@ def info():
         "message": "Backend API is running on Amazon EKS",
         "environment": os.getenv("APP_ENV", "development")
     }
+
+# Expose Prometheus metrics at /metrics for the ServiceMonitor.
+Instrumentator().instrument(app).expose(app, endpoint="/metrics", include_in_schema=False)

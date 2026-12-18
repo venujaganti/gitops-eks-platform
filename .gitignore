@@ -1,6 +1,5 @@
-
-# Terraform
-**/.terraform/*
+# Terraform working data, state and plans
+**/.terraform/
 *.tfstate
 *.tfstate.*
 *.tfplan
@@ -12,26 +11,27 @@ override.tf.json
 *_override.tf
 *_override.tf.json
 
-# Terraform variable files
+# Local Terraform inputs
 *.tfvars
 *.tfvars.json
 !*.tfvars.example
 
-# Credentials
+# Credentials and generated keys
 *.pem
 *.key
 .aws/
 .env
 .env.*
 
-# IDE
+# IDE and OS
 .vscode/
 .idea/
-
-# OS
 .DS_Store
 Thumbs.db
 
-# Logs
+# Logs and editor swap files
 *.log
-\n# Allow SSH public keys; never commit private keys\n!**/keys/*.pub\n
+*.swp
+
+# Allow public SSH keys only
+!**/keys/*.pub

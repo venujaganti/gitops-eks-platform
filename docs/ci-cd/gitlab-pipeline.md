@@ -1,27 +1,43 @@
 # GitLab CI Pipeline
 
-The root pipeline includes Terraform validation/security/plan templates,
-ECR build-and-push and GitOps update fragments.
+The root pipeline validates Terraform, runs infrastructure security checks,
+builds and publishes application images to ECR, promotes image references to
+the GitHub `master` branch watched by Argo CD, and offers a manual Terraform
+plan.
 
 ## Intended stages
-1. Validate Terraform formatting and configuration.
-2. Run security checks.
-3. Build frontend/backend/worker images when their Dockerfiles and source exist.
-4. Scan images.
-5. Update the dev GitOps repository with an immutable commit tag.
-6. Run a manual Terraform plan job.
 
-## Required configuration
-- GitLab OIDC ID token with audience `sts.amazonaws.com`.
-- Correct AWS role ARN and exact GitLab project/branch trust conditions.
-- `AWS_ACCOUNT_ID`, `AWS_ECR_PUSH_ROLE_ARN`.
-- GitOps repository path and protected write token for GitOps updates.
-- Docker-enabled GitLab runner for image builds.
+1. Validate Terraform configuration and formatting.
+2. Run Terraform security checks.
+3. Build frontend/backend/worker images from their individual Docker contexts.
+4. Publish immutable commit-SHA tags to Terraform-created ECR repositories.
+5. Update the GitOps overlay in GitHub using the same commit SHA.
+6. Run a manual Terraform plan using a GitLab OIDC plan role.
 
-The archive currently does not include the application Dockerfiles/source tree.
-The image build job is therefore guarded by Dockerfile existence and is not a
-complete application build until those files are added.
+## Required GitLab CI/CD variables
+
+- `AWS_ACCOUNT_ID`
+- `AWS_ECR_PUSH_ROLE_ARN` – Terraform output `gitlab_ecr_push_role_arn`
+- `AWS_TERRAFORM_PLAN_ROLE_ARN` – Terraform output
+  `gitlab_terraform_plan_role_arn`
+- `GITHUB_USERNAME`
+- `GITHUB_TOKEN` – masked/protected token with repository contents write access
+- `GITHUB_REPOSITORY` – `owner/repository`, for example
+  `venujaganti/gitops-eks-platform`
+
+The GitLab OIDC roles trust the exact GitLab project path and `master` branch.
+A Docker-enabled GitLab runner is required for image builds.
+
+## Promotion flow
+
+The image job builds each image with `docker/{service}` as its context, pushes
+`${CI_COMMIT_SHA}` to ECR, then the promotion job updates the three Kustomize
+image references and pushes the changed overlay to GitHub `master`. Argo CD
+watches that same GitHub branch.
 
 ## Security
-Use masked/protected variables where needed, avoid shell tracing around secrets,
-scope GitOps write credentials to the GitOps repository, and protect release branches.
+
+Use protected/masked variables, avoid shell tracing around secrets, keep the
+GitHub token scoped to repository contents write access, and protect `master`.
+Terraform plan credentials are assumed through GitLab OIDC; no static AWS keys
+are needed in CI.

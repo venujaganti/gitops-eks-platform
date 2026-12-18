@@ -19,7 +19,7 @@
       },
       "targets": [
         {
-          "expr": "sum by (status) (rate(http_requests_total{service=\"backend\"}[5m]))",
+          "expr": "sum by (status) (rate(http_requests_total[5m]))",
           "legendFormat": "{{status}}"
         }
       ],
@@ -40,7 +40,7 @@
       },
       "targets": [
         {
-          "expr": "sum(rate(http_requests_total{service=\"backend\",status=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total{service=\"backend\"}[5m])), 0.001)",
+          "expr": "sum(rate(http_requests_total{status=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)",
           "legendFormat": "5xx Error Rate"
         }
       ],
@@ -61,7 +61,7 @@
       },
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{service=\"backend\"}[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))",
           "legendFormat": "p95"
         }
       ],

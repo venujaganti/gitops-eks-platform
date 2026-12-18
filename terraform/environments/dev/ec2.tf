@@ -19,7 +19,7 @@ module "ec2" {
   root_volume_size = var.ec2_root_volume_size
 
   public_key_path = "${path.module}/keys/gitops-eks-dev.pub"
-  pem_file_path   = "${path.module}/${var.pem_file_name}"
+  pem_file_path   = "${path.module}/keys/${var.pem_file_name}"
 
   tags = local.common_tags
 }

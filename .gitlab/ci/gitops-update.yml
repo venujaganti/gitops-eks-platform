@@ -1,8 +1,6 @@
 update-dev-gitops:
   stage: gitops-update
-
   image: alpine:3.21
-
   before_script:
     - apk add --no-cache git bash curl
     - |
@@ -12,30 +10,26 @@ update-dev-gitops:
         aarch64) YQ_ARCH="arm64" ;;
         *) echo "Unsupported architecture: $ARCH"; exit 1 ;;
       esac
-
-      curl -fsSL \
-        "https://github.com/mikefarah/yq/releases/download/v4.45.1/yq_linux_${YQ_ARCH}" \
-        -o /usr/local/bin/yq
+      curl -fsSL "https://github.com/mikefarah/yq/releases/download/v4.45.1/yq_linux_${YQ_ARCH}" -o /usr/local/bin/yq
       chmod +x /usr/local/bin/yq
-
   script:
     - |
       set -eu
+      : "${AWS_ACCOUNT_ID:?Set GitLab CI variable AWS_ACCOUNT_ID}"
+      : "${GITHUB_USERNAME:?Set GitLab CI variable GITHUB_USERNAME}"
+      : "${GITHUB_TOKEN:?Set GitLab CI variable GITHUB_TOKEN}"
+      : "${GITHUB_REPOSITORY:?Set GitLab CI variable GITHUB_REPOSITORY (owner/repo)}"
 
-      git clone \
-        --branch dev \
-        "https://${GITOPS_USERNAME}:${GITOPS_PUSH_TOKEN}@gitlab.com/${GITOPS_PROJECT_PATH}.git" \
-        gitops-checkout
-
+      git clone --branch master "https://${GITHUB_USERNAME}:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gitops-checkout
       cd gitops-checkout
+      export AWS_ACCOUNT_ID
 
       for SERVICE in frontend backend worker; do
-        bash ../scripts/update-image-tag.sh "${SERVICE}" "${CI_COMMIT_SHA}"
+        bash scripts/update-image-tag.sh "${SERVICE}" "${CI_COMMIT_SHA}"
       done
 
       git config user.name "GitLab GitOps Automation"
       git config user.email "gitops-automation@example.invalid"
-
       git add kubernetes/overlays/dev/kustomization.yaml
 
       if git diff --cached --quiet; then
@@ -43,8 +37,7 @@ update-dev-gitops:
         exit 0
       fi
 
-      git commit -m "chore(gitops): update ${SERVICE_NAME} image [skip ci]"
-      git push origin dev
-
+      git commit -m "chore(gitops): promote images ${CI_COMMIT_SHA} [skip ci]"
+      git push origin master
   rules:
-    - if: '$CI_COMMIT_BRANCH == "develop"'
+    - if: '$CI_COMMIT_BRANCH == "master"'

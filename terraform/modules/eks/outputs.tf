@@ -53,3 +53,7 @@ output "vpc_cni_role_arn" {
   description = "IAM role for the VPC CNI add-on."
   value       = aws_iam_role.vpc_cni.arn
 }
+output "ebs_csi_role_arn" {
+  description = "IAM role assumed by the EBS CSI controller."
+  value       = aws_iam_role.ebs_csi.arn
+}

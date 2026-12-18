@@ -81,13 +81,13 @@ variable "single_nat_gateway" {
 variable "enable_ec2" {
   description = "Enable management EC2 instance."
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "ec2_instance_type" {
   description = "EC2 instance type."
   type        = string
-  default     = "m7i-flex.large"
+  default     = "t3.small"
 }
 
 variable "ec2_key_name" {

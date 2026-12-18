@@ -154,3 +154,22 @@ output "fluent_bit_policy_arn" {
   description = "Fluent Bit CloudWatch policy ARN."
   value       = module.observability.fluent_bit_policy_arn
 }
+output "eks_admin_role_arn" {
+  description = "IAM role assumed by the administrator IAM user."
+  value       = module.iam.eks_admin_role_arn
+}
+
+output "management_ec2_role_arn" {
+  description = "IAM instance profile role used by management EC2."
+  value       = module.ec2.iam_role_arn
+}
+
+output "gitlab_terraform_plan_role_arn" {
+  description = "GitLab OIDC role for Terraform plan."
+  value       = module.iam.gitlab_plan_role_arn
+}
+
+output "gitlab_ecr_push_role_arn" {
+  description = "GitLab OIDC role for ECR image publishing."
+  value       = module.iam.gitlab_deploy_role_arn
+}

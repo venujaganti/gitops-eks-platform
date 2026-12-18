@@ -9,10 +9,11 @@ resource "aws_iam_openid_connect_provider" "eks" {
     "sts.amazonaws.com"
   ]
 
-  # Use the verified thumbprint supplied to the module.
-  # Review it against the certificate chain before deployment.
+  # Use the root certificate fingerprint returned by the TLS data source.
   thumbprint_list = [
-    var.eks_oidc_thumbprint
+    data.tls_certificate.eks_oidc.certificates[
+      length(data.tls_certificate.eks_oidc.certificates) - 1
+    ].sha1_fingerprint
   ]
 
   tags = merge(var.tags, {

@@ -3,7 +3,6 @@ stages:
   - validate
   - security
   - build
-  - scan
   - gitops-update
   - plan
 
@@ -17,5 +16,4 @@ include:
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH'
-    - if: '$CI_COMMIT_BRANCH'
+    - if: '$CI_COMMIT_BRANCH == "master"'

@@ -48,24 +48,26 @@ build-and-push:
       for SERVICE in frontend backend worker; do
         REPOSITORY="${ECR_REGISTRY}/gitops-eks-platform-dev/${SERVICE}"
 
+        if aws ecr describe-images \
+          --repository-name "gitops-eks-platform-dev/${SERVICE}" \
+          --image-ids "imageTag=${IMAGE_TAG}" >/dev/null 2>&1; then
+          echo "${SERVICE}:${IMAGE_TAG} already exists (immutable tag); skipping push."
+          continue
+        fi
+
         echo "Building ${SERVICE}"
 
         docker build \
           --pull \
           --file "docker/${SERVICE}/Dockerfile" \
           --tag "${REPOSITORY}:${IMAGE_TAG}" \
-          .
+          "docker/${SERVICE}"
 
         docker push "${REPOSITORY}:${IMAGE_TAG}"
       done
 
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
-      exists:
-        - docker/frontend/Dockerfile
-        - docker/backend/Dockerfile
-        - docker/worker/Dockerfile
-    - if: '$CI_COMMIT_BRANCH == "develop"'
+    - if: '$CI_COMMIT_BRANCH == "master"'
       exists:
         - docker/frontend/Dockerfile
         - docker/backend/Dockerfile

@@ -10,8 +10,8 @@ spec:
   project: platform
 
   source:
-    repoURL: https://gitlab.com/YOUR_NAMESPACE/gitops-eks-platform-gitops.git
-    targetRevision: dev
+    repoURL: https://github.com/venujaganti/gitops-eks-platform.git
+    targetRevision: master
     path: gitops/platform/high-availability/dev
 
   destination:
@@ -19,5 +19,8 @@ spec:
     namespace: applications
 
   syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
     syncOptions:
       - CreateNamespace=false

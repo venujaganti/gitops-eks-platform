@@ -51,7 +51,15 @@ resource "aws_instance" "management" {
   })
 
   depends_on = [
-    aws_iam_role_policy_attachment.ssm
+    aws_iam_role_policy_attachment.ssm,
+    local_sensitive_file.ec2_pem
   ]
 
+  # If a newly generated public key replaces the imported key pair, replace
+  # the instance too so the new PEM is actually installed for SSH access.
+  lifecycle {
+    replace_triggered_by = [
+      aws_key_pair.ec2
+    ]
+  }
 }

@@ -33,13 +33,13 @@ variable "gitlab_project_path" {
 variable "gitlab_protected_branch" {
   description = "Protected branch allowed to assume deployment role."
   type        = string
-  default     = "main"
+  default     = "master"
 }
 
 variable "gitlab_plan_branch" {
   description = "Branch allowed to assume planning role."
   type        = string
-  default     = "main"
+  default     = "master"
 }
 
 variable "enable_gitlab_deploy_role" {
@@ -61,6 +61,15 @@ variable "tags" {
 }
 
 variable "eks_admin_user_arn" {
-  description = "IAM user allowed to assume the EKS administrator role."
+  description = "IAM user, IAM role, or account root allowed to assume the EKS administrator role."
+  type        = string
+}
+variable "cluster_name" {
+  description = "EKS cluster name used to scope administrator API permissions."
+  type        = string
+}
+
+variable "aws_region" {
+  description = "AWS region containing the EKS cluster."
   type        = string
 }

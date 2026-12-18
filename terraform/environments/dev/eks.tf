@@ -53,9 +53,7 @@ module "eks" {
 
   # EKS administrator access
   cluster_admin_role_arn = module.iam.eks_admin_role_arn
-
-  # EKS OIDC configuration
-  eks_oidc_thumbprint = var.eks_oidc_thumbprint
+  management_role_arn    = var.enable_ec2 ? module.ec2.iam_role_arn : null
 
   # Common resource tags
   tags = var.common_tags

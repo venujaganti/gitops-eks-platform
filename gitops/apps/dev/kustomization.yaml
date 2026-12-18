@@ -1,5 +1,8 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
+# The dev application deploys workloads; this child Application set deploys
+# Prometheus/Grafana, Fluent Bit and their supporting resources.
 resources:
   - application.yaml
+  - ../../platform/monitoring

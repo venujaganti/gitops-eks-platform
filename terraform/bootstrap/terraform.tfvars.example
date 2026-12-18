@@ -1,23 +1,8 @@
 project_name = "gitops-eks-platform"
 aws_region   = "ap-south-1"
 
+# Must be globally unique. Use the same bucket name configured in
+# terraform/environments/dev/backend.tf.
 state_bucket_name = "gitops-eks-platform-tfstate-20261211-84729"
-
-gitlab_oidc_url      = "https://gitlab.com"
-gitlab_oidc_audience = "sts.amazonaws.com"
-
-gitlab_oidc_thumbprints = [
-  "REPLACE_WITH_VERIFIED_40_CHARACTER_SHA1_THUMBPRINT"
-]
 
 force_destroy = false
-
-gitlab_oidc_thumbprints = [
-  "6938fd4d98bab03faadb97b34396831e3780aea1"
-]
-
-gitlab_oidc_thumbprints = [
-  "6938fd4d98bab03faadb97b34396831e3780aea1"
-]
-
-state_bucket_name = "gitops-eks-platform-tfstate-20261211-84729"

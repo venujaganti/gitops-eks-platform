@@ -1,73 +1,94 @@
-# Uploaded Archive Audit – Phase 12
+# Uploaded Archive Review – Corrected Revision
 
 ## Scope
-Static review of the uploaded `gitops-eks-platform.zip` archive. This review
-checks file inventory, YAML/JSON syntax, shell syntax, selected Terraform
-module wiring, GitLab CI stage configuration and GitOps references.
 
-## Corrections applied in this archive revision
-- Added Phase 12 architecture, CI/CD, operations, reliability, security and cost docs.
-- Added Mermaid architecture, GitOps, progressive-delivery and DR diagrams.
-- Rewired EKS inputs to consume networking, IAM and security module outputs.
-- Passed the EKS cluster name to networking and security discovery tags.
-- Corrected the S3 Gateway endpoint service-region expression.
-- Aligned the observability OIDC issuer output reference.
-- Corrected the EC2 instance type typo and removed `prevent_destroy` from the optional EC2 instance.
-- Removed the duplicate VPC CNI managed policy from the worker node role; the EKS add-on uses its dedicated role.
-- Added module dependency ordering so EKS waits for IAM and security modules.
-- Removed duplicate and obsolete values from the dev tfvars example.
-- Aligned dev ArgoCD target revisions with the `dev` GitOps branch.
-- Corrected root GitLab CI stages/includes and guarded the image build when Dockerfiles are absent.
-- Updated the image-tag script to use `AWS_ACCOUNT_ID` and update all three service image references.
-- Added Karpenter chart source and custom-resource permissions to the platform AppProject.
-- Connected Karpenter Application manifests to the high-availability dev Kustomize entry point.
+Reviewed the uploaded `gitops-eks-platform.zip` file inventory and extracted
+source tree. Static checks covered Terraform variable references and module
+wiring, YAML/JSON parsing, local Kustomize references, CI build/promotion paths,
+EKS/ECR/IAM/EC2 integration, monitoring, and repository hygiene.
+
+The original archive contained 547 ZIP entries and approximately 1.7 GB of
+uncompressed data. It included Git internals, Terraform provider caches,
+Terraform state files, saved plans, and local variable files in addition to
+source code. Those generated/local artifacts are excluded from the corrected
+source archive.
+
+## Corrections applied
+
+- Corrected the dev Terraform backend key so it no longer points at the
+  bootstrap state object.
+- Aligned the EC2 example with `m7i-flex.large`, enabled the optional
+  management host in the example, added a Windows PowerShell PEM generator,
+  and retained Terraform outputs for EC2 public/private IPs and instance ID.
+- Connected the EC2 instance profile to EKS access entries and scoped ECR push
+  permissions; retained SSM Session Manager permissions.
+- Replaced hardcoded EKS admin account/region/cluster policy ARNs with values
+  derived from Terraform inputs and the AWS caller identity.
+- Added the IAM user's explicit permission to assume the Terraform-created EKS
+  administrator role.
+- Added a Terraform plan IAM policy and GitLab OIDC-based plan authentication.
+- Added the EBS CSI driver IAM role/add-on required by the `gp3` PVCs.
+- Matched the Kubernetes `gp3` StorageClass name to Prometheus/Grafana values.
+- Fixed Docker build contexts so each Dockerfile sees its own application files.
+- Fixed GitOps image promotion to update the existing ECR repository reference
+  and immutable commit-SHA tag for all three services.
+- Aligned GitLab promotion with the GitHub `master` repository watched by
+  Argo CD; documented the required GitHub token and CI variables.
+- Added Prometheus instrumentation to the backend, aligned its ServiceMonitor
+  with the Service's named port/labels, and corrected dashboard/alert queries.
+- Added network-policy rules for Prometheus scraping, frontend-to-backend
+  egress, and internal VPC ingress/health checks.
+- Added the monitoring Applications and metrics-server (for HPA resource metrics) to the active dev root Kustomization.
+  Removed the stale duplicate dev Argo CD Application.
+- Kept Karpenter and Argo Rollouts out of the default dev sync because their
+  IAM/chart/image or workload-migration prerequisites are not complete.
+- Removed UTF-8 BOMs from source/manifests, corrected the README, and tightened
+  `.gitignore`.
 
 ## Static checks performed
-- YAML parsing: passed for all YAML/YML files in the revised archive.
-- JSON parsing: passed for all JSON files in the revised archive.
-- Shell syntax (`bash -n`): passed for all shell scripts.
-- Terraform variable declarations: no duplicate root variable/output declarations detected.
-- Dev tfvars example: no duplicate top-level assignments detected.
-- Kustomize local resource paths: no missing local paths detected. The Argo Rollouts install
-  reference is a remote URL containing a version placeholder and is not verified.
 
-## Not executed
-Terraform CLI, kubectl, Kustomize CLI, Helm, GitLab CI Lint and AWS API validation
-were not available/executed in this review. No `terraform init`, `terraform plan`,
-`terraform apply`, `kubectl apply`, Helm installation or ArgoCD sync was performed.
-This is not a successful Terraform or Kubernetes validation certificate.
+- ZIP CRC integrity: passed.
+- YAML/YML parsing: passed for all extracted YAML files.
+- JSON parsing: passed for all extracted JSON files.
+- Local Kustomize resource/file references: no missing paths found.
+- Terraform variable references: no undeclared `var.*` references found in
+  the environment and reusable modules.
+- Source inventory and generated/local artifact review completed.
 
-## Remaining blockers before a real deployment
-1. Application source and `docker/frontend`, `docker/backend`, `docker/worker`
-   Dockerfiles are absent. The ECR build job will not build images until these exist.
-2. Replace GitLab namespace/repository placeholders, AWS account ID, role ARNs,
-   cluster endpoint, EKS version, OIDC thumbprints and approved public CIDRs.
-3. Complete the GitLab Terraform plan role's least-privilege read permissions.
-   The current `gitlab_plan_policy_json = null` means the plan role has no AWS
-   permissions from this module.
-4. Complete and review the Karpenter controller IAM policy/role and node role,
-   instance profile or supported node identity configuration. The EC2NodeClass
-   still contains a node-role placeholder.
-5. Confirm Karpenter chart version, EKS compatibility, cluster endpoint, subnet/SG
-   discovery, and staged installation ordering. Install controller/CRDs before
-   syncing NodePool and EC2NodeClass resources.
-6. Verify AWS Backup EKS permissions, restore role/permissions, `iam:PassRole`,
-   encryption and database-native backup coverage. Test restoration.
-7. Confirm Prometheus Service DNS, actual application metrics and AnalysisTemplate
-   PromQL queries. Confirm the Fluent Bit chart/service account and CloudWatch path.
-8. Replace the Argo Rollouts installation version placeholder and validate ALB
-   traffic-routing annotations against the selected controller version.
-9. Staging and production are not complete Terraform/Kubernetes environments in
-   this archive: only backend configuration files and partial ArgoCD app references
-   are present. Their referenced overlays need to be created.
-10. Confirm whether the application repository and GitOps repository are separate.
-    The manifests contain a GitOps repository placeholder; use the actual repository
-    topology consistently in CI and ArgoCD.
-11. Populate Grafana dashboards and alert destinations, validate all AppProject
-    permissions and verify all ArgoCD Applications and paths.
-12. Review single-NAT development availability trade-offs and obtain a current
-    AWS Pricing Calculator estimate.
+## Not verified in this environment
+
+The Terraform, kubectl, Helm, Kustomize and GitLab CLI binaries could not be
+executed here. Therefore Terraform formatting/validation/plan, Kustomize build,
+Helm template rendering, GitLab CI lint, AWS API checks, live ECR image
+availability, Argo CD sync and runtime Prometheus scraping remain unverified.
+No AWS resources were created or modified.
+
+## Required before deployment
+
+1. Create `terraform.tfvars` from the example and provide the correct AWS
+   account, GitLab OIDC provider/project, IAM admin user ARN, supported EKS
+   version, verified OIDC thumbprint, and actual administrator public CIDR.
+2. Confirm the existing S3 backend bucket is accessible and that the dev state
+   key is correct for this account.
+3. Configure GitLab CI variables `AWS_ACCOUNT_ID`, `AWS_ECR_PUSH_ROLE_ARN`,
+   `AWS_TERRAFORM_PLAN_ROLE_ARN`, `GITHUB_USERNAME`, `GITHUB_TOKEN`, and
+   `GITHUB_REPOSITORY`.
+4. Generate the PEM key locally before Terraform apply. Keep the private key
+   outside Git and backups.
+5. Create the `grafana-admin` Secret in the monitoring namespace before
+   syncing the monitoring chart.
+6. Confirm the AWS Load Balancer Controller and ingress integration before
+   expecting the ALB Ingress resource to receive an address. The current
+   controller values file still has placeholders and is not in the active
+   dev sync.
+7. Karpenter needs Terraform-managed controller/node IAM and finalized chart
+   settings before activation. Argo Rollouts needs workload/service migration
+   before activation.
+8. Run fresh local validation and Terraform plan, review the cost and security
+   implications, and only then approve `terraform apply`.
 
 ## Status
-The archive has received a static integration cleanup and Phase 12 documentation.
-It is not production-ready and has not been deployed.
+
+The corrected archive is a cleaned and statically reviewed source revision.
+It is not a claim of successful Terraform validation, AWS deployment, or
+production readiness.

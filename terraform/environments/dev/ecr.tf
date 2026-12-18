@@ -58,3 +58,10 @@ resource "aws_iam_role_policy" "gitlab_ecr_push" {
   role   = element(reverse(split("/", module.iam.gitlab_deploy_role_arn)), 0)
   policy = data.aws_iam_policy_document.gitlab_ecr_push.json
 }
+
+resource "aws_iam_role_policy" "ec2_ecr_push" {
+  count  = var.enable_ec2 ? 1 : 0
+  name   = "${var.project_name}-${var.environment}-ec2-ecr-push"
+  role   = element(reverse(split("/", module.ec2.iam_role_arn)), 0)
+  policy = data.aws_iam_policy_document.gitlab_ecr_push.json
+}

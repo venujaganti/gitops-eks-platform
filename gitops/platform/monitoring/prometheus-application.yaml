@@ -12,7 +12,7 @@ spec:
   sources:
     - repoURL: https://prometheus-community.github.io/helm-charts
       chart: kube-prometheus-stack
-      targetRevision: 96.5.0
+      targetRevision: 96.6.0
 
       helm:
         releaseName: platform-monitoring
@@ -28,6 +28,9 @@ spec:
     namespace: monitoring
 
   syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
     syncOptions:
       - CreateNamespace=true
       - ServerSideApply=true
